@@ -88,6 +88,9 @@ public class MainView {
                 } else if ("Вакансии".equals(section) || "Мои вакансии".equals(section)
                         || "Открытые вакансии".equals(section)) {
                     root.setCenter(new VacancyView(mainController.getCurrentUser()).build());
+                } else if ("Отклики".equals(section) || "Отклики на вакансии".equals(section)
+                        || "Мои отклики".equals(section)) {
+                    root.setCenter(new ApplicationView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);

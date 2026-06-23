@@ -2,6 +2,7 @@ package ru.course.employmentbureau.dao;
 
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.Application;
+import ru.course.employmentbureau.model.ApplicationTableRow;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,6 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ApplicationDao {
+    private static final String VIEW_SELECT = "SELECT ap.id_application, ap.application_status, "
+            + "v.id_open_vacancy, e.organization_name, v.position_title, p.profession_name, "
+            + "a.id_applicant, CONCAT(a.last_name, ' ', a.first_name, "
+            + "IF(a.patronymic IS NULL OR a.patronymic = '', '', CONCAT(' ', a.patronymic))) AS applicant_full_name, "
+            + "a.qualification, a.email, a.phone "
+            + "FROM applications ap "
+            + "JOIN applicants a ON ap.id_applicant = a.id_applicant "
+            + "JOIN open_vacancies v ON ap.id_open_vacancy = v.id_open_vacancy "
+            + "JOIN employers e ON v.id_employer = e.id_employer "
+            + "JOIN professions p ON v.id_profession = p.id_profession ";
 
     public List<Application> findAll() throws SQLException {
         String sql = "SELECT id_application, id_applicant, id_open_vacancy, application_status "
@@ -60,6 +71,47 @@ public class ApplicationDao {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     applications.add(mapApplication(resultSet));
+                }
+            }
+        }
+
+        return applications;
+    }
+
+    public List<ApplicationTableRow> findAllForView() throws SQLException {
+        String sql = VIEW_SELECT + "ORDER BY ap.id_application DESC";
+        return findTableRowsWithoutParameters(sql);
+    }
+
+    public List<ApplicationTableRow> findByApplicantIdForView(int idApplicant) throws SQLException {
+        String sql = VIEW_SELECT + "WHERE ap.id_applicant = ? ORDER BY ap.id_application DESC";
+        List<ApplicationTableRow> applications = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idApplicant);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    applications.add(mapApplicationTableRow(resultSet));
+                }
+            }
+        }
+
+        return applications;
+    }
+
+    public List<ApplicationTableRow> findByEmployerIdForView(int idEmployer) throws SQLException {
+        String sql = VIEW_SELECT + "WHERE v.id_employer = ? ORDER BY ap.id_application DESC";
+        List<ApplicationTableRow> applications = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idEmployer);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    applications.add(mapApplicationTableRow(resultSet));
                 }
             }
         }
@@ -131,12 +183,62 @@ public class ApplicationDao {
         return false;
     }
 
+    public boolean belongsToEmployer(int idApplication, int idEmployer) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applications ap "
+                + "JOIN open_vacancies v ON ap.id_open_vacancy = v.id_open_vacancy "
+                + "WHERE ap.id_application = ? AND v.id_employer = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idApplication);
+            statement.setInt(2, idEmployer);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private List<ApplicationTableRow> findTableRowsWithoutParameters(String sql) throws SQLException {
+        List<ApplicationTableRow> applications = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                applications.add(mapApplicationTableRow(resultSet));
+            }
+        }
+
+        return applications;
+    }
+
     private Application mapApplication(ResultSet resultSet) throws SQLException {
         return new Application(
                 resultSet.getInt("id_application"),
                 resultSet.getInt("id_applicant"),
                 resultSet.getInt("id_open_vacancy"),
                 resultSet.getString("application_status")
+        );
+    }
+
+    private ApplicationTableRow mapApplicationTableRow(ResultSet resultSet) throws SQLException {
+        return new ApplicationTableRow(
+                resultSet.getInt("id_application"),
+                resultSet.getString("application_status"),
+                resultSet.getInt("id_open_vacancy"),
+                resultSet.getString("organization_name"),
+                resultSet.getString("position_title"),
+                resultSet.getString("profession_name"),
+                resultSet.getInt("id_applicant"),
+                resultSet.getString("applicant_full_name"),
+                resultSet.getString("qualification"),
+                resultSet.getString("email"),
+                resultSet.getString("phone")
         );
     }
 
