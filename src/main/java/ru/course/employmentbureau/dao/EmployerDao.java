@@ -65,6 +65,23 @@ public class EmployerDao {
         return null;
     }
 
+    public boolean existsByOrganizationName(String organizationName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employers WHERE organization_name = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, organizationName);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public int create(Employer employer) throws SQLException {
         String sql = "INSERT INTO employers (id_user, id_activity_type, organization_name, address, phone, contact_person) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";

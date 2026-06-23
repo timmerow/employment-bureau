@@ -29,6 +29,7 @@ public class LoginView {
 
         Label messageLabel = new Label();
         Button loginButton = new Button("Войти");
+        Button registrationButton = new Button("Зарегистрироваться");
 
         loginButton.setOnAction(event -> {
             AuthResult result = loginController.login(loginField.getText(), passwordField.getText());
@@ -39,10 +40,12 @@ public class LoginView {
             }
         });
 
-        VBox root = new VBox(10, titleLabel, loginField, passwordField, loginButton, messageLabel);
+        registrationButton.setOnAction(event -> new RegistrationView().show(stage));
+
+        VBox root = new VBox(10, titleLabel, loginField, passwordField, loginButton, registrationButton, messageLabel);
         root.setPadding(new Insets(20));
 
-        Scene scene = new Scene(root, 360, 230);
+        Scene scene = new Scene(root, 360, 270);
         stage.setTitle("Бюро по трудоустройству");
         stage.setScene(scene);
         stage.show();

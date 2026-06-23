@@ -67,6 +67,23 @@ public class UserDao {
         return null;
     }
 
+    public boolean existsByLogin(String login) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM users WHERE login = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, login);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public int create(User user) throws SQLException {
         String sql = "INSERT INTO users (id_role, login, account_status, password_hash) VALUES (?, ?, ?, ?)";
         Connection connection = DatabaseConnection.getInstance().getConnection();

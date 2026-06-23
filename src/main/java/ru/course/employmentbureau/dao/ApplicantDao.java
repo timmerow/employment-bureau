@@ -65,6 +65,40 @@ public class ApplicantDao {
         return null;
     }
 
+    public boolean existsByEmail(String email) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applicants WHERE email = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean existsByPhone(String phone) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applicants WHERE phone = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, phone);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public int create(Applicant applicant) throws SQLException {
         String sql = "INSERT INTO applicants (id_user, first_name, last_name, patronymic, phone, email, resume, qualification) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
