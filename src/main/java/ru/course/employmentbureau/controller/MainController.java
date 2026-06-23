@@ -55,12 +55,15 @@ public class MainController {
             sections.add("Вакансии");
             sections.add("Отклики");
             sections.add("Документы трудоустройства");
+            sections.add("Отчёты");
         } else if (EMPLOYER_ROLE.equals(role)) {
+            sections.add("Сводка");
             sections.add("Моя организация");
             sections.add("Мои вакансии");
             sections.add("Отклики на вакансии");
             sections.add("Документы");
         } else if (APPLICANT_ROLE.equals(role)) {
+            sections.add("Сводка");
             sections.add("Мой профиль");
             sections.add("Открытые вакансии");
             sections.add("Мои отклики");

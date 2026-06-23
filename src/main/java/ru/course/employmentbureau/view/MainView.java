@@ -94,6 +94,8 @@ public class MainView {
                 } else if ("Документы трудоустройства".equals(section) || "Документы".equals(section)
                         || "Мои документы".equals(section)) {
                     root.setCenter(new EmploymentDocumentView(mainController.getCurrentUser()).build());
+                } else if ("Отчёты".equals(section) || "Сводка".equals(section)) {
+                    root.setCenter(new ReportView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);
