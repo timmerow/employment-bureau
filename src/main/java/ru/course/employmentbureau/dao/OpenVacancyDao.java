@@ -204,6 +204,17 @@ public class OpenVacancyDao {
         }
     }
 
+    public boolean closeVacancy(int idOpenVacancy, Connection connection) throws SQLException {
+        String sql = "UPDATE open_vacancies SET vacancy_status = ?, closed_at = CURRENT_DATE WHERE id_open_vacancy = ?";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "Закрыта");
+            statement.setInt(2, idOpenVacancy);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private List<OpenVacancy> findBySqlWithoutParameters(String sql) throws SQLException {
         List<OpenVacancy> vacancies = new ArrayList<>();
         Connection connection = DatabaseConnection.getInstance().getConnection();

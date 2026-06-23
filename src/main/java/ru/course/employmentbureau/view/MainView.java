@@ -91,6 +91,9 @@ public class MainView {
                 } else if ("Отклики".equals(section) || "Отклики на вакансии".equals(section)
                         || "Мои отклики".equals(section)) {
                     root.setCenter(new ApplicationView(mainController.getCurrentUser()).build());
+                } else if ("Документы трудоустройства".equals(section) || "Документы".equals(section)
+                        || "Мои документы".equals(section)) {
+                    root.setCenter(new EmploymentDocumentView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);

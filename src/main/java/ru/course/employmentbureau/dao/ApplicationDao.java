@@ -3,6 +3,7 @@ package ru.course.employmentbureau.dao;
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.Application;
 import ru.course.employmentbureau.model.ApplicationTableRow;
+import ru.course.employmentbureau.model.ConfirmedApplicationRow;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -203,6 +204,50 @@ public class ApplicationDao {
         return false;
     }
 
+    public List<ConfirmedApplicationRow> findConfirmedWithoutDocumentForAdminView() throws SQLException {
+        String sql = "SELECT ap.id_application, v.id_open_vacancy, e.organization_name, "
+                + "CONCAT(a.last_name, ' ', a.first_name, "
+                + "IF(a.patronymic IS NULL OR a.patronymic = '', '', CONCAT(' ', a.patronymic))) AS applicant_full_name, "
+                + "v.position_title, p.profession_name "
+                + "FROM applications ap "
+                + "JOIN applicants a ON ap.id_applicant = a.id_applicant "
+                + "JOIN open_vacancies v ON ap.id_open_vacancy = v.id_open_vacancy "
+                + "JOIN employers e ON v.id_employer = e.id_employer "
+                + "JOIN professions p ON v.id_profession = p.id_profession "
+                + "LEFT JOIN employment_documents d ON ap.id_application = d.id_application "
+                + "WHERE ap.application_status = ? AND d.id_employment_document IS NULL "
+                + "ORDER BY ap.id_application DESC";
+        List<ConfirmedApplicationRow> applications = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "Подтвержден");
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    applications.add(mapConfirmedApplicationRow(resultSet));
+                }
+            }
+        }
+
+        return applications;
+    }
+
+    public boolean rejectPendingByVacancyExceptApplication(int idOpenVacancy, int selectedApplicationId,
+                                                           Connection connection) throws SQLException {
+        String sql = "UPDATE applications SET application_status = ? "
+                + "WHERE id_open_vacancy = ? AND id_application <> ? AND application_status = ?";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "Отклонен");
+            statement.setInt(2, idOpenVacancy);
+            statement.setInt(3, selectedApplicationId);
+            statement.setString(4, "Ожидает решения");
+
+            return statement.executeUpdate() >= 0;
+        }
+    }
+
     private List<ApplicationTableRow> findTableRowsWithoutParameters(String sql) throws SQLException {
         List<ApplicationTableRow> applications = new ArrayList<>();
         Connection connection = DatabaseConnection.getInstance().getConnection();
@@ -239,6 +284,17 @@ public class ApplicationDao {
                 resultSet.getString("qualification"),
                 resultSet.getString("email"),
                 resultSet.getString("phone")
+        );
+    }
+
+    private ConfirmedApplicationRow mapConfirmedApplicationRow(ResultSet resultSet) throws SQLException {
+        return new ConfirmedApplicationRow(
+                resultSet.getInt("id_application"),
+                resultSet.getInt("id_open_vacancy"),
+                resultSet.getString("organization_name"),
+                resultSet.getString("applicant_full_name"),
+                resultSet.getString("position_title"),
+                resultSet.getString("profession_name")
         );
     }
 
