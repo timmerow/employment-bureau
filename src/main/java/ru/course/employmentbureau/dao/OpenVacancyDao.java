@@ -2,6 +2,7 @@ package ru.course.employmentbureau.dao;
 
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.OpenVacancy;
+import ru.course.employmentbureau.model.VacancyTableRow;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -16,6 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OpenVacancyDao {
+    private static final String VIEW_SELECT = "SELECT v.id_open_vacancy, v.id_employer, v.id_profession, "
+            + "e.organization_name, p.profession_name, v.position_title, v.vacancy_status, v.salary_from, "
+            + "v.salary_to, v.created_at, v.closed_at, v.description, v.requirements "
+            + "FROM open_vacancies v "
+            + "JOIN employers e ON v.id_employer = e.id_employer "
+            + "JOIN professions p ON v.id_profession = p.id_profession ";
 
     public List<OpenVacancy> findAll() throws SQLException {
         String sql = "SELECT id_open_vacancy, id_employer, id_profession, vacancy_status, description, "
@@ -81,6 +88,65 @@ public class OpenVacancyDao {
         }
 
         return null;
+    }
+
+    public List<VacancyTableRow> findAllForView() throws SQLException {
+        String sql = VIEW_SELECT + "ORDER BY v.created_at DESC, v.id_open_vacancy DESC";
+        return findTableRowsWithoutParameters(sql);
+    }
+
+    public List<VacancyTableRow> findOpenForApplicantView() throws SQLException {
+        String sql = VIEW_SELECT + "WHERE v.vacancy_status = ? ORDER BY v.created_at DESC, v.id_open_vacancy DESC";
+        List<VacancyTableRow> vacancies = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "Открыта");
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    vacancies.add(mapVacancyTableRow(resultSet));
+                }
+            }
+        }
+
+        return vacancies;
+    }
+
+    public List<VacancyTableRow> findByEmployerIdForView(int idEmployer) throws SQLException {
+        String sql = VIEW_SELECT + "WHERE v.id_employer = ? ORDER BY v.created_at DESC, v.id_open_vacancy DESC";
+        List<VacancyTableRow> vacancies = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idEmployer);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    vacancies.add(mapVacancyTableRow(resultSet));
+                }
+            }
+        }
+
+        return vacancies;
+    }
+
+    public boolean belongsToEmployer(int idOpenVacancy, int idEmployer) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM open_vacancies WHERE id_open_vacancy = ? AND id_employer = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idOpenVacancy);
+            statement.setInt(2, idEmployer);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
     }
 
     public int create(OpenVacancy vacancy) throws SQLException {
@@ -152,6 +218,20 @@ public class OpenVacancyDao {
         return vacancies;
     }
 
+    private List<VacancyTableRow> findTableRowsWithoutParameters(String sql) throws SQLException {
+        List<VacancyTableRow> vacancies = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                vacancies.add(mapVacancyTableRow(resultSet));
+            }
+        }
+
+        return vacancies;
+    }
+
     private OpenVacancy mapOpenVacancy(ResultSet resultSet) throws SQLException {
         return new OpenVacancy(
                 resultSet.getInt("id_open_vacancy"),
@@ -165,6 +245,24 @@ public class OpenVacancyDao {
                 toLocalDateTime(resultSet.getTimestamp("created_at")),
                 resultSet.getString("requirements"),
                 resultSet.getString("position_title")
+        );
+    }
+
+    private VacancyTableRow mapVacancyTableRow(ResultSet resultSet) throws SQLException {
+        return new VacancyTableRow(
+                resultSet.getInt("id_open_vacancy"),
+                resultSet.getInt("id_employer"),
+                resultSet.getInt("id_profession"),
+                resultSet.getString("organization_name"),
+                resultSet.getString("profession_name"),
+                resultSet.getString("position_title"),
+                resultSet.getString("vacancy_status"),
+                resultSet.getBigDecimal("salary_from"),
+                resultSet.getBigDecimal("salary_to"),
+                toLocalDateTime(resultSet.getTimestamp("created_at")),
+                toLocalDate(resultSet.getDate("closed_at")),
+                resultSet.getString("description"),
+                resultSet.getString("requirements")
         );
     }
 

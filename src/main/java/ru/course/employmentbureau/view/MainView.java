@@ -85,6 +85,9 @@ public class MainView {
                     root.setCenter(new ProfessionView(mainController.getCurrentUser()).build());
                 } else if ("Виды деятельности".equals(section)) {
                     root.setCenter(new ActivityTypeView(mainController.getCurrentUser()).build());
+                } else if ("Вакансии".equals(section) || "Мои вакансии".equals(section)
+                        || "Открытые вакансии".equals(section)) {
+                    root.setCenter(new VacancyView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);
