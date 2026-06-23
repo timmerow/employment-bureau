@@ -82,12 +82,48 @@ public class ApplicantDao {
         return false;
     }
 
+    public boolean existsByEmailExceptId(String email, int idApplicant) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applicants WHERE email = ? AND id_applicant <> ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email);
+            statement.setInt(2, idApplicant);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public boolean existsByPhone(String phone) throws SQLException {
         String sql = "SELECT COUNT(*) FROM applicants WHERE phone = ?";
         Connection connection = DatabaseConnection.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, phone);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean existsByPhoneExceptId(String phone, int idApplicant) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applicants WHERE phone = ? AND id_applicant <> ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, phone);
+            statement.setInt(2, idApplicant);
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {

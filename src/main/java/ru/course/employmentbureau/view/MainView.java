@@ -4,6 +4,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.Node;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -24,9 +25,10 @@ public class MainView {
         Label titleLabel = new Label("Бюро по трудоустройству");
         Label userLabel = new Label("Пользователь: " + mainController.getLogin());
         Label roleLabel = new Label("Роль: " + mainController.getRoleName());
+        Button accountButton = new Button("Мой аккаунт");
         Button logoutButton = new Button("Выйти");
 
-        HBox header = new HBox(20, titleLabel, userLabel, roleLabel, logoutButton);
+        HBox header = new HBox(20, titleLabel, userLabel, roleLabel, accountButton, logoutButton);
         header.setPadding(new Insets(12));
 
         Label contentLabel = new Label("Выберите раздел.");
@@ -39,6 +41,8 @@ public class MainView {
         root.setTop(header);
         root.setLeft(menu);
         root.setCenter(contentLabel);
+
+        accountButton.setOnAction(event -> root.setCenter(buildProfileView(userLabel)));
 
         logoutButton.setOnAction(event -> {
             mainController.logout();
@@ -66,10 +70,31 @@ public class MainView {
         for (String section : sections) {
             Button sectionButton = new Button(section);
             sectionButton.setMaxWidth(Double.MAX_VALUE);
-            sectionButton.setOnAction(event -> contentLabel.setText(mainController.selectSection(section)));
+            sectionButton.setOnAction(event -> {
+                BorderPane root = (BorderPane) menu.getScene().getRoot();
+                if (isProfileSection(section)) {
+                    Label userLabel = (Label) ((HBox) root.getTop()).getChildren().get(1);
+                    root.setCenter(buildProfileView(userLabel));
+                } else {
+                    contentLabel.setText(mainController.selectSection(section));
+                    root.setCenter(contentLabel);
+                }
+            });
             menu.getChildren().add(sectionButton);
         }
 
         return menu;
+    }
+
+    private boolean isProfileSection(String section) {
+        return "Мой профиль".equals(section) || "Моя организация".equals(section);
+    }
+
+    private Node buildProfileView(Label userLabel) {
+        return new ProfileView(
+                mainController.getCurrentUser(),
+                mainController.getRoleName(),
+                () -> userLabel.setText("Пользователь: " + mainController.getLogin())
+        ).build();
     }
 }
