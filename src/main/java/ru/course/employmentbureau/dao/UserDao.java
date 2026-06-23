@@ -2,6 +2,7 @@ package ru.course.employmentbureau.dao;
 
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.User;
+import ru.course.employmentbureau.model.UserTableRow;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -25,6 +26,22 @@ public class UserDao {
              ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
                 users.add(mapUser(resultSet));
+            }
+        }
+
+        return users;
+    }
+
+    public List<UserTableRow> findAllForAdminView() throws SQLException {
+        String sql = "SELECT u.id_user, u.login, r.role_name, u.account_status, u.created_at, u.updated_at "
+                + "FROM users u JOIN roles r ON u.id_role = r.id_role ORDER BY u.id_user";
+        List<UserTableRow> users = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                users.add(mapUserTableRow(resultSet));
             }
         }
 
@@ -177,6 +194,17 @@ public class UserDao {
                 resultSet.getString("account_status"),
                 toLocalDateTime(resultSet.getTimestamp("updated_at")),
                 resultSet.getString("password_hash")
+        );
+    }
+
+    private UserTableRow mapUserTableRow(ResultSet resultSet) throws SQLException {
+        return new UserTableRow(
+                resultSet.getInt("id_user"),
+                resultSet.getString("login"),
+                resultSet.getString("role_name"),
+                resultSet.getString("account_status"),
+                toLocalDateTime(resultSet.getTimestamp("created_at")),
+                toLocalDateTime(resultSet.getTimestamp("updated_at"))
         );
     }
 

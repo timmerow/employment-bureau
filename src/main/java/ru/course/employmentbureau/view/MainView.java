@@ -75,6 +75,8 @@ public class MainView {
                 if (isProfileSection(section)) {
                     Label userLabel = (Label) ((HBox) root.getTop()).getChildren().get(1);
                     root.setCenter(buildProfileView(userLabel));
+                } else if ("Пользователи".equals(section)) {
+                    root.setCenter(new UserAdminView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);
