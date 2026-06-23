@@ -24,20 +24,38 @@
 
 ## Настройка подключения
 
-Подключение к базе будет вынесено в отдельный класс на следующем этапе разработки.
-
-Планируемые параметры:
+Настройки подключения находятся в файле:
 
 ```text
-url: jdbc:mysql://localhost:3306/employment_bureau
-user: root
-password:
+src/main/resources/db.properties
 ```
+
+Минимальные параметры:
+
+```text
+url=jdbc:mysql://localhost:3306/employment_bureau?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+user=root
+password=
+```
+
+Если в MySQL/MariaDB используется другой пользователь или пароль, нужно изменить этот файл.
 
 ## Запуск
 
 ```powershell
 mvn javafx:run
+```
+
+## Проверка сборки
+
+```powershell
+mvn compile
+```
+
+Проверка подключения к БД выполняется классом:
+
+```text
+ru.course.employmentbureau.db.DatabaseConnectionCheck
 ```
 
 ## Сборка
