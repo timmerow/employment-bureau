@@ -1,0 +1,75 @@
+package ru.course.employmentbureau.view;
+
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import ru.course.employmentbureau.controller.MainController;
+import ru.course.employmentbureau.model.User;
+
+import java.util.List;
+
+public class MainView {
+    private final MainController mainController;
+
+    public MainView(User currentUser) {
+        mainController = new MainController(currentUser);
+    }
+
+    public void show(Stage stage) {
+        Label titleLabel = new Label("Бюро по трудоустройству");
+        Label userLabel = new Label("Пользователь: " + mainController.getLogin());
+        Label roleLabel = new Label("Роль: " + mainController.getRoleName());
+        Button logoutButton = new Button("Выйти");
+
+        HBox header = new HBox(20, titleLabel, userLabel, roleLabel, logoutButton);
+        header.setPadding(new Insets(12));
+
+        Label contentLabel = new Label("Выберите раздел.");
+        contentLabel.setPadding(new Insets(20));
+
+        VBox menu = buildMenu(contentLabel);
+        menu.setPadding(new Insets(12));
+
+        BorderPane root = new BorderPane();
+        root.setTop(header);
+        root.setLeft(menu);
+        root.setCenter(contentLabel);
+
+        logoutButton.setOnAction(event -> {
+            mainController.logout();
+            stage.close();
+            Stage loginStage = new Stage();
+            new LoginView().show(loginStage);
+        });
+
+        stage.setTitle("Главное окно");
+        stage.setScene(new Scene(root, 800, 500));
+        stage.show();
+    }
+
+    private VBox buildMenu(Label contentLabel) {
+        VBox menu = new VBox(8);
+        Label menuTitle = new Label("Разделы");
+        menu.getChildren().add(menuTitle);
+
+        List<String> sections = mainController.getAvailableSections();
+        if (sections.isEmpty()) {
+            menu.getChildren().add(new Label("Нет доступных разделов."));
+            return menu;
+        }
+
+        for (String section : sections) {
+            Button sectionButton = new Button(section);
+            sectionButton.setMaxWidth(Double.MAX_VALUE);
+            sectionButton.setOnAction(event -> contentLabel.setText(mainController.selectSection(section)));
+            menu.getChildren().add(sectionButton);
+        }
+
+        return menu;
+    }
+}

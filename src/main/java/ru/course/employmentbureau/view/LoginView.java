@@ -2,7 +2,6 @@ package ru.course.employmentbureau.view;
 
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -36,7 +35,7 @@ public class LoginView {
             messageLabel.setText(result.getMessage());
 
             if (result.isSuccess()) {
-                showSuccessMessage(result.getMessage());
+                new MainView(result.getUser()).show(stage);
             }
         });
 
@@ -49,13 +48,5 @@ public class LoginView {
         stage.setTitle("Бюро по трудоустройству");
         stage.setScene(scene);
         stage.show();
-    }
-
-    private void showSuccessMessage(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Вход выполнен");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
     }
 }
