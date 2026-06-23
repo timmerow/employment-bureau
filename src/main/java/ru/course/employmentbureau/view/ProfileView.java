@@ -4,6 +4,7 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -16,9 +17,11 @@ import ru.course.employmentbureau.controller.ProfileController;
 import ru.course.employmentbureau.model.ActivityType;
 import ru.course.employmentbureau.model.Applicant;
 import ru.course.employmentbureau.model.Employer;
+import ru.course.employmentbureau.model.Profession;
 import ru.course.employmentbureau.model.User;
 import ru.course.employmentbureau.service.ProfileResult;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProfileView {
@@ -107,6 +110,10 @@ public class ProfileView {
         TextField qualificationField = new TextField(applicant.getQualification());
         TextArea resumeArea = new TextArea(valueOrEmpty(applicant.getResume()));
         resumeArea.setPrefRowCount(3);
+        VBox professionBox = new VBox(4);
+        List<CheckBox> professionCheckBoxes = new ArrayList<>();
+        Label professionMessage = new Label();
+        setupProfessionCheckBoxes(professionBox, professionCheckBoxes, professionMessage, applicant.getIdApplicant());
 
         Button saveButton = new Button("Сохранить профиль");
         saveButton.setOnAction(event -> {
@@ -118,7 +125,9 @@ public class ProfileView {
             applicant.setQualification(qualificationField.getText());
             applicant.setResume(resumeArea.getText());
 
-            ProfileResult result = profileController.updateApplicantProfile(applicant);
+            ProfileResult result = profileController.updateApplicantProfile(
+                    applicant, getSelectedProfessionIds(professionCheckBoxes)
+            );
             messageLabel.setText(result.getMessage());
         });
 
@@ -131,6 +140,9 @@ public class ProfileView {
                 fieldRow("Email", emailField),
                 fieldRow("Квалификация", qualificationField),
                 fieldRow("Резюме", resumeArea),
+                new Label("Профессии"),
+                professionMessage,
+                professionBox,
                 saveButton
         );
     }
@@ -208,6 +220,48 @@ public class ProfileView {
         if (!comboBox.getItems().isEmpty()) {
             comboBox.setValue(comboBox.getItems().get(0));
         }
+    }
+
+    private void setupProfessionCheckBoxes(VBox professionBox, List<CheckBox> checkBoxes, Label messageLabel,
+                                           int idApplicant) {
+        List<Profession> professions = profileController.findAllProfessions();
+        List<Profession> selectedProfessions = profileController.findApplicantProfessions(idApplicant);
+
+        if (professions.isEmpty()) {
+            messageLabel.setText("Сначала добавьте профессии.");
+            return;
+        }
+
+        messageLabel.setText("");
+        for (Profession profession : professions) {
+            CheckBox checkBox = new CheckBox(profession.getProfessionName());
+            checkBox.setUserData(profession.getIdProfession());
+            checkBox.setSelected(hasProfession(selectedProfessions, profession.getIdProfession()));
+            checkBoxes.add(checkBox);
+            professionBox.getChildren().add(checkBox);
+        }
+    }
+
+    private boolean hasProfession(List<Profession> professions, int idProfession) {
+        for (Profession profession : professions) {
+            if (profession.getIdProfession() == idProfession) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private List<Integer> getSelectedProfessionIds(List<CheckBox> checkBoxes) {
+        List<Integer> professionIds = new ArrayList<>();
+
+        for (CheckBox checkBox : checkBoxes) {
+            if (checkBox.isSelected()) {
+                professionIds.add((Integer) checkBox.getUserData());
+            }
+        }
+
+        return professionIds;
     }
 
     private VBox fieldRow(String labelText, Node field) {

@@ -3,11 +3,13 @@ package ru.course.employmentbureau.service;
 import ru.course.employmentbureau.dao.ActivityTypeDao;
 import ru.course.employmentbureau.dao.ApplicantDao;
 import ru.course.employmentbureau.dao.EmployerDao;
+import ru.course.employmentbureau.dao.ProfessionDao;
 import ru.course.employmentbureau.dao.UserDao;
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.ActivityType;
 import ru.course.employmentbureau.model.Applicant;
 import ru.course.employmentbureau.model.Employer;
+import ru.course.employmentbureau.model.Profession;
 import ru.course.employmentbureau.model.User;
 import ru.course.employmentbureau.util.PasswordUtil;
 
@@ -26,19 +28,22 @@ public class ProfileService {
     private final ApplicantDao applicantDao;
     private final EmployerDao employerDao;
     private final ActivityTypeDao activityTypeDao;
+    private final ProfessionDao professionDao;
     private final PasswordUtil passwordUtil;
 
     public ProfileService(User currentUser) {
-        this(currentUser, new UserDao(), new ApplicantDao(), new EmployerDao(), new ActivityTypeDao(), new PasswordUtil());
+        this(currentUser, new UserDao(), new ApplicantDao(), new EmployerDao(), new ActivityTypeDao(),
+                new ProfessionDao(), new PasswordUtil());
     }
 
     public ProfileService(User currentUser, UserDao userDao, ApplicantDao applicantDao, EmployerDao employerDao,
-                          ActivityTypeDao activityTypeDao, PasswordUtil passwordUtil) {
+                          ActivityTypeDao activityTypeDao, ProfessionDao professionDao, PasswordUtil passwordUtil) {
         this.currentUser = currentUser;
         this.userDao = userDao;
         this.applicantDao = applicantDao;
         this.employerDao = employerDao;
         this.activityTypeDao = activityTypeDao;
+        this.professionDao = professionDao;
         this.passwordUtil = passwordUtil;
     }
 
@@ -81,6 +86,28 @@ public class ProfileService {
         }
     }
 
+    public List<Profession> findAllProfessions() {
+        try {
+            return professionDao.findAll();
+        } catch (SQLException exception) {
+            return new ArrayList<>();
+        }
+    }
+
+    public List<Profession> findApplicantProfessions(int idApplicant) {
+        Applicant savedApplicant = loadApplicantProfile();
+        if (savedApplicant == null || savedApplicant.getIdApplicant() != idApplicant
+                || savedApplicant.getIdUser() != currentUser.getIdUser()) {
+            return new ArrayList<>();
+        }
+
+        try {
+            return applicantDao.findProfessionsByApplicantId(idApplicant);
+        } catch (SQLException exception) {
+            return new ArrayList<>();
+        }
+    }
+
     public ProfileResult updateAccount(String login, String newPassword, String repeatPassword) {
         if (isBlank(login)) {
             return new ProfileResult(false, "Введите логин.");
@@ -108,7 +135,7 @@ public class ProfileService {
         }
     }
 
-    public ProfileResult updateApplicantProfile(Applicant applicant) {
+    public ProfileResult updateApplicantProfile(Applicant applicant, List<Integer> professionIds) {
         Applicant savedApplicant = loadApplicantProfile();
         if (savedApplicant == null || savedApplicant.getIdApplicant() != applicant.getIdApplicant()
                 || savedApplicant.getIdUser() != currentUser.getIdUser()) {
@@ -129,14 +156,10 @@ public class ProfileService {
                 return new ProfileResult(false, "Соискатель с таким телефоном уже существует.");
             }
 
-            if (applicantDao.update(applicant)) {
-                return new ProfileResult(true, "Профиль сохранён.");
-            }
+            return saveApplicantProfile(applicant, professionIds);
         } catch (SQLException exception) {
             return new ProfileResult(false, "Не удалось сохранить профиль соискателя.");
         }
-
-        return new ProfileResult(false, "Профиль соискателя не сохранён.");
     }
 
     public ProfileResult updateEmployerProfile(Employer employer) {
@@ -186,6 +209,30 @@ public class ProfileService {
                 currentUser.setPasswordHash(passwordHash);
             }
             return new ProfileResult(true, "Данные аккаунта сохранены.");
+        } catch (SQLException exception) {
+            connection.rollback();
+            throw exception;
+        } finally {
+            connection.setAutoCommit(oldAutoCommit);
+        }
+    }
+
+    private ProfileResult saveApplicantProfile(Applicant applicant, List<Integer> professionIds) throws SQLException {
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+        boolean oldAutoCommit = connection.getAutoCommit();
+
+        try {
+            connection.setAutoCommit(false);
+            boolean updated = applicantDao.update(applicant);
+            applicantDao.replaceApplicantProfessions(applicant.getIdApplicant(), safeProfessionIds(professionIds), connection);
+
+            if (updated) {
+                connection.commit();
+                return new ProfileResult(true, "Профиль сохранён.");
+            }
+
+            connection.rollback();
+            return new ProfileResult(false, "Профиль соискателя не сохранён.");
         } catch (SQLException exception) {
             connection.rollback();
             throw exception;
@@ -257,5 +304,13 @@ public class ProfileService {
         }
 
         return value.trim();
+    }
+
+    private List<Integer> safeProfessionIds(List<Integer> professionIds) {
+        if (professionIds == null) {
+            return new ArrayList<>();
+        }
+
+        return professionIds;
     }
 }

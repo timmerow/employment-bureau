@@ -3,6 +3,7 @@ package ru.course.employmentbureau.controller;
 import ru.course.employmentbureau.model.ActivityType;
 import ru.course.employmentbureau.model.Applicant;
 import ru.course.employmentbureau.model.Employer;
+import ru.course.employmentbureau.model.Profession;
 import ru.course.employmentbureau.model.User;
 import ru.course.employmentbureau.service.ProfileResult;
 import ru.course.employmentbureau.service.ProfileService;
@@ -32,12 +33,20 @@ public class ProfileController {
         return profileService.findAllActivityTypes();
     }
 
+    public List<Profession> findAllProfessions() {
+        return profileService.findAllProfessions();
+    }
+
+    public List<Profession> findApplicantProfessions(int idApplicant) {
+        return profileService.findApplicantProfessions(idApplicant);
+    }
+
     public ProfileResult updateAccount(String login, String newPassword, String repeatPassword) {
         return profileService.updateAccount(login, newPassword, repeatPassword);
     }
 
-    public ProfileResult updateApplicantProfile(Applicant applicant) {
-        return profileService.updateApplicantProfile(applicant);
+    public ProfileResult updateApplicantProfile(Applicant applicant, List<Integer> professionIds) {
+        return profileService.updateApplicantProfile(applicant, professionIds);
     }
 
     public ProfileResult updateEmployerProfile(Employer employer) {

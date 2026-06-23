@@ -2,6 +2,8 @@ package ru.course.employmentbureau.dao;
 
 import ru.course.employmentbureau.db.DatabaseConnection;
 import ru.course.employmentbureau.model.Applicant;
+import ru.course.employmentbureau.model.ApplicantTableRow;
+import ru.course.employmentbureau.model.Profession;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -63,6 +65,30 @@ public class ApplicantDao {
         }
 
         return null;
+    }
+
+    public List<ApplicantTableRow> findAllForAdminView() throws SQLException {
+        String sql = "SELECT a.id_applicant, a.id_user, u.login, u.account_status, a.last_name, a.first_name, "
+                + "a.patronymic, a.phone, a.email, a.resume, a.qualification, "
+                + "COALESCE(GROUP_CONCAT(p.profession_name ORDER BY p.profession_name SEPARATOR ', '), '') AS professions "
+                + "FROM applicants a "
+                + "JOIN users u ON a.id_user = u.id_user "
+                + "LEFT JOIN applicants_professions ap ON a.id_applicant = ap.id_applicant "
+                + "LEFT JOIN professions p ON ap.id_profession = p.id_profession "
+                + "GROUP BY a.id_applicant, a.id_user, u.login, u.account_status, a.last_name, a.first_name, "
+                + "a.patronymic, a.phone, a.email, a.resume, a.qualification "
+                + "ORDER BY a.id_applicant";
+        List<ApplicantTableRow> applicants = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                applicants.add(mapApplicantTableRow(resultSet));
+            }
+        }
+
+        return applicants;
     }
 
     public boolean existsByEmail(String email) throws SQLException {
@@ -135,6 +161,23 @@ public class ApplicantDao {
         return false;
     }
 
+    public boolean hasApplications(int idApplicant) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM applications WHERE id_applicant = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idApplicant);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public int create(Applicant applicant) throws SQLException {
         String sql = "INSERT INTO applicants (id_user, first_name, last_name, patronymic, phone, email, resume, qualification) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -174,6 +217,62 @@ public class ApplicantDao {
         }
     }
 
+    public boolean delete(int idApplicant) throws SQLException {
+        String sql = "DELETE FROM applicants WHERE id_applicant = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idApplicant);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public List<Profession> findProfessionsByApplicantId(int idApplicant) throws SQLException {
+        String sql = "SELECT p.id_profession, p.profession_name "
+                + "FROM professions p "
+                + "JOIN applicants_professions ap ON p.id_profession = ap.id_profession "
+                + "WHERE ap.id_applicant = ? "
+                + "ORDER BY p.profession_name";
+        List<Profession> professions = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idApplicant);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    professions.add(new Profession(
+                            resultSet.getInt("id_profession"),
+                            resultSet.getString("profession_name")
+                    ));
+                }
+            }
+        }
+
+        return professions;
+    }
+
+    public void replaceApplicantProfessions(int idApplicant, List<Integer> professionIds, Connection connection)
+            throws SQLException {
+        String deleteSql = "DELETE FROM applicants_professions WHERE id_applicant = ?";
+        String insertSql = "INSERT INTO applicants_professions (id_applicant, id_profession) VALUES (?, ?)";
+
+        try (PreparedStatement deleteStatement = connection.prepareStatement(deleteSql)) {
+            deleteStatement.setInt(1, idApplicant);
+            deleteStatement.executeUpdate();
+        }
+
+        try (PreparedStatement insertStatement = connection.prepareStatement(insertSql)) {
+            for (Integer idProfession : professionIds) {
+                insertStatement.setInt(1, idApplicant);
+                insertStatement.setInt(2, idProfession);
+                insertStatement.addBatch();
+            }
+            insertStatement.executeBatch();
+        }
+    }
+
     private Applicant mapApplicant(ResultSet resultSet) throws SQLException {
         return new Applicant(
                 resultSet.getInt("id_applicant"),
@@ -185,6 +284,23 @@ public class ApplicantDao {
                 resultSet.getString("email"),
                 resultSet.getString("resume"),
                 resultSet.getString("qualification")
+        );
+    }
+
+    private ApplicantTableRow mapApplicantTableRow(ResultSet resultSet) throws SQLException {
+        return new ApplicantTableRow(
+                resultSet.getInt("id_applicant"),
+                resultSet.getInt("id_user"),
+                resultSet.getString("login"),
+                resultSet.getString("account_status"),
+                resultSet.getString("last_name"),
+                resultSet.getString("first_name"),
+                resultSet.getString("patronymic"),
+                resultSet.getString("phone"),
+                resultSet.getString("email"),
+                resultSet.getString("resume"),
+                resultSet.getString("qualification"),
+                resultSet.getString("professions")
         );
     }
 

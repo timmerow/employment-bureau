@@ -79,6 +79,8 @@ public class MainView {
                     root.setCenter(new UserAdminView(mainController.getCurrentUser()).build());
                 } else if ("Работодатели".equals(section)) {
                     root.setCenter(new EmployerAdminView(mainController.getCurrentUser()).build());
+                } else if ("Соискатели".equals(section)) {
+                    root.setCenter(new ApplicantAdminView(mainController.getCurrentUser()).build());
                 } else if ("Профессии".equals(section)) {
                     root.setCenter(new ProfessionView(mainController.getCurrentUser()).build());
                 } else if ("Виды деятельности".equals(section)) {
