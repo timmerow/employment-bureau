@@ -77,6 +77,10 @@ public class MainView {
                     root.setCenter(buildProfileView(userLabel));
                 } else if ("Пользователи".equals(section)) {
                     root.setCenter(new UserAdminView(mainController.getCurrentUser()).build());
+                } else if ("Профессии".equals(section)) {
+                    root.setCenter(new ProfessionView(mainController.getCurrentUser()).build());
+                } else if ("Виды деятельности".equals(section)) {
+                    root.setCenter(new ActivityTypeView(mainController.getCurrentUser()).build());
                 } else {
                     contentLabel.setText(mainController.selectSection(section));
                     root.setCenter(contentLabel);

@@ -57,6 +57,61 @@ public class ActivityTypeDao {
         }
     }
 
+    public boolean existsByName(String activityName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM activity_types WHERE activity_name = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, activityName);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean existsByNameExceptId(String activityName, int idActivityType) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM activity_types WHERE activity_name = ? AND id_activity_type <> ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, activityName);
+            statement.setInt(2, idActivityType);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isUsed(int idActivityType) throws SQLException {
+        String sql = "SELECT "
+                + "(SELECT COUNT(*) FROM employers WHERE id_activity_type = ?) + "
+                + "(SELECT COUNT(*) FROM professions_activity_types WHERE id_activity_type = ?)";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idActivityType);
+            statement.setInt(2, idActivityType);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public boolean update(ActivityType activityType) throws SQLException {
         String sql = "UPDATE activity_types SET activity_name = ? WHERE id_activity_type = ?";
         Connection connection = DatabaseConnection.getInstance().getConnection();

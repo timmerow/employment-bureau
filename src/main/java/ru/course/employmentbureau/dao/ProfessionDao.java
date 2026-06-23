@@ -57,6 +57,63 @@ public class ProfessionDao {
         }
     }
 
+    public boolean existsByName(String professionName) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM professions WHERE profession_name = ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, professionName);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean existsByNameExceptId(String professionName, int idProfession) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM professions WHERE profession_name = ? AND id_profession <> ?";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, professionName);
+            statement.setInt(2, idProfession);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isUsed(int idProfession) throws SQLException {
+        String sql = "SELECT "
+                + "(SELECT COUNT(*) FROM open_vacancies WHERE id_profession = ?) + "
+                + "(SELECT COUNT(*) FROM applicants_professions WHERE id_profession = ?) + "
+                + "(SELECT COUNT(*) FROM professions_activity_types WHERE id_profession = ?)";
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idProfession);
+            statement.setInt(2, idProfession);
+            statement.setInt(3, idProfession);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public boolean update(Profession profession) throws SQLException {
         String sql = "UPDATE professions SET profession_name = ? WHERE id_profession = ?";
         Connection connection = DatabaseConnection.getInstance().getConnection();
