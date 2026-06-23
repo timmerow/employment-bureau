@@ -26,7 +26,6 @@ import java.util.List;
 
 public class EmploymentDocumentView {
     private static final String ADMIN_ROLE = "Администратор";
-    private static final String ADMIN_ROLE_OLD = "РђРґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ";
 
     private final EmploymentDocumentController employmentDocumentController;
 
@@ -153,7 +152,7 @@ public class EmploymentDocumentView {
     }
 
     private boolean isAdmin(String roleName) {
-        return ADMIN_ROLE.equals(roleName) || ADMIN_ROLE_OLD.equals(roleName);
+        return ADMIN_ROLE.equals(roleName);
     }
 
     private TableColumn<EmploymentDocumentTableRow, Integer> createIntColumn(String title, String propertyName) {

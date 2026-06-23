@@ -24,9 +24,6 @@ public class ReportService {
     private static final String ADMIN_ROLE = "Администратор";
     private static final String EMPLOYER_ROLE = "Работодатель";
     private static final String APPLICANT_ROLE = "Соискатель";
-    private static final String ADMIN_ROLE_OLD = "РђРґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ";
-    private static final String EMPLOYER_ROLE_OLD = "Р Р°Р±РѕС‚РѕРґР°С‚РµР»СЊ";
-    private static final String APPLICANT_ROLE_OLD = "РЎРѕРёСЃРєР°С‚РµР»СЊ";
     private static final String OPEN_STATUS = "Открыта";
     private static final String CLOSED_STATUS = "Закрыта";
     private static final String WAITING_STATUS = "Ожидает решения";
@@ -192,14 +189,14 @@ public class ReportService {
     }
 
     private boolean isAdmin(String role) {
-        return ADMIN_ROLE.equals(role) || ADMIN_ROLE_OLD.equals(role);
+        return ADMIN_ROLE.equals(role);
     }
 
     private boolean isEmployer(String role) {
-        return EMPLOYER_ROLE.equals(role) || EMPLOYER_ROLE_OLD.equals(role);
+        return EMPLOYER_ROLE.equals(role);
     }
 
     private boolean isApplicant(String role) {
-        return APPLICANT_ROLE.equals(role) || APPLICANT_ROLE_OLD.equals(role);
+        return APPLICANT_ROLE.equals(role);
     }
 }

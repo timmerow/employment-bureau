@@ -29,9 +29,6 @@ public class ReportView {
     private static final String ADMIN_ROLE = "Администратор";
     private static final String EMPLOYER_ROLE = "Работодатель";
     private static final String APPLICANT_ROLE = "Соискатель";
-    private static final String ADMIN_ROLE_OLD = "РђРґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ";
-    private static final String EMPLOYER_ROLE_OLD = "Р Р°Р±РѕС‚РѕРґР°С‚РµР»СЊ";
-    private static final String APPLICANT_ROLE_OLD = "РЎРѕРёСЃРєР°С‚РµР»СЊ";
 
     private final ReportController reportController;
 
@@ -198,15 +195,15 @@ public class ReportView {
     }
 
     private boolean isAdmin(String roleName) {
-        return ADMIN_ROLE.equals(roleName) || ADMIN_ROLE_OLD.equals(roleName);
+        return ADMIN_ROLE.equals(roleName);
     }
 
     private boolean isEmployer(String roleName) {
-        return EMPLOYER_ROLE.equals(roleName) || EMPLOYER_ROLE_OLD.equals(roleName);
+        return EMPLOYER_ROLE.equals(roleName);
     }
 
     private boolean isApplicant(String roleName) {
-        return APPLICANT_ROLE.equals(roleName) || APPLICANT_ROLE_OLD.equals(roleName);
+        return APPLICANT_ROLE.equals(roleName);
     }
 
     private TableColumn<VacancyTableRow, Integer> createIntVacancyColumn(String title, String propertyName) {
