@@ -10,6 +10,11 @@
 - MySQL/MariaDB
 - Maven
 
+## Структура проекта
+
+- `src/java` — исходный код Java
+- `src/resources` — настройки приложения
+
 ## База данных
 
 База данных называется `employment_bureau`.
@@ -29,7 +34,7 @@
 Настройки подключения находятся в файле:
 
 ```text
-src/main/resources/db.properties
+src/resources/db.properties
 ```
 
 Пример настроек:
@@ -137,7 +142,7 @@ applicant2 / Applicant123!
 ## Ручная проверка
 
 1. Импортировать `employment_bureau.sql`.
-2. Проверить `src/main/resources/db.properties`.
+2. Проверить `src/resources/db.properties`.
 3. Запустить приложение.
 4. Войти администратором.
 5. Проверить справочники.
