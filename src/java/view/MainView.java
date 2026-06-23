@@ -72,10 +72,7 @@ public class MainView {
             sectionButton.setMaxWidth(Double.MAX_VALUE);
             sectionButton.setOnAction(event -> {
                 BorderPane root = (BorderPane) menu.getScene().getRoot();
-                if (isProfileSection(section)) {
-                    Label userLabel = (Label) ((HBox) root.getTop()).getChildren().get(1);
-                    root.setCenter(buildProfileView(userLabel));
-                } else if ("Пользователи".equals(section)) {
+                if ("Пользователи".equals(section)) {
                     root.setCenter(new UserAdminView(mainController.getCurrentUser()).build());
                 } else if ("Работодатели".equals(section)) {
                     root.setCenter(new EmployerAdminView(mainController.getCurrentUser()).build());
@@ -105,10 +102,6 @@ public class MainView {
         }
 
         return menu;
-    }
-
-    private boolean isProfileSection(String section) {
-        return "Мой профиль".equals(section) || "Моя организация".equals(section);
     }
 
     private Node buildProfileView(Label userLabel) {

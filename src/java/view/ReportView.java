@@ -19,6 +19,7 @@ import model.EmploymentDocumentTableRow;
 import model.StatusCountRow;
 import model.User;
 import model.VacancyTableRow;
+import util.TableViewUtil;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -142,6 +143,7 @@ public class ReportView {
 
     private TableView<VacancyTableRow> createVacancyTable() {
         TableView<VacancyTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntVacancyColumn("id", "idOpenVacancy"));
         tableView.getColumns().add(createStringVacancyColumn("Организация", "organizationName"));
         tableView.getColumns().add(createStringVacancyColumn("Профессия", "professionName"));
@@ -157,6 +159,7 @@ public class ReportView {
 
     private TableView<EmploymentDocumentTableRow> createDocumentTable() {
         TableView<EmploymentDocumentTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntDocumentColumn("id", "idEmploymentDocument"));
         tableView.getColumns().add(createDateDocumentColumn("Дата", "registrationDate"));
         tableView.getColumns().add(createBigDecimalDocumentColumn("Комиссионные", "commissionAmount"));

@@ -14,6 +14,7 @@ import controller.UserAdminController;
 import model.User;
 import model.UserTableRow;
 import service.UserAdminResult;
+import util.TableViewUtil;
 
 import java.time.LocalDateTime;
 
@@ -26,6 +27,7 @@ public class UserAdminView {
 
     public Node build() {
         TableView<UserTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idUser"));
         tableView.getColumns().add(createStringColumn("Логин", "login"));
         tableView.getColumns().add(createStringColumn("Роль", "roleName"));

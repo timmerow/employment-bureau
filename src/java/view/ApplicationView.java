@@ -18,6 +18,7 @@ import model.ApplicationTableRow;
 import model.User;
 import model.VacancyTableRow;
 import service.ApplicationResult;
+import util.TableViewUtil;
 
 import java.util.List;
 
@@ -37,6 +38,7 @@ public class ApplicationView {
         boolean applicant = APPLICANT_ROLE.equals(roleName);
 
         TableView<ApplicationTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id отклика", "idApplication"));
         tableView.getColumns().add(createStringColumn("Статус", "applicationStatus"));
         tableView.getColumns().add(createIntColumn("id вакансии", "idOpenVacancy"));

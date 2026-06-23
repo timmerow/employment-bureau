@@ -21,6 +21,7 @@ import model.ApplicantTableRow;
 import model.Profession;
 import model.User;
 import service.ApplicantAdminResult;
+import util.TableViewUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,7 @@ public class ApplicantAdminView {
 
     public Node build() {
         TableView<ApplicantTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idApplicant"));
         tableView.getColumns().add(createStringColumn("Логин", "login"));
         tableView.getColumns().add(createStringColumn("Статус", "accountStatus"));

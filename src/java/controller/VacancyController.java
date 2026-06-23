@@ -1,5 +1,6 @@
 package controller;
 
+import model.ActivityType;
 import model.EmployerTableRow;
 import model.OpenVacancy;
 import model.Profession;
@@ -20,6 +21,18 @@ public class VacancyController {
 
     public List<VacancyTableRow> findVacanciesForCurrentUser() {
         return vacancyService.findVacanciesForCurrentUser();
+    }
+
+    public List<VacancyTableRow> findVacanciesForCurrentUser(ActivityType activityType) {
+        if (activityType == null) {
+            return vacancyService.findVacanciesForCurrentUser();
+        }
+
+        return vacancyService.findVacanciesForCurrentUser(activityType.getIdActivityType());
+    }
+
+    public List<ActivityType> findAllActivityTypes() {
+        return vacancyService.findAllActivityTypes();
     }
 
     public List<Profession> findAllProfessions() {

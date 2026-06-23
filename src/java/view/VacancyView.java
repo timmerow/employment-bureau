@@ -17,11 +17,13 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 import controller.VacancyController;
+import model.ActivityType;
 import model.EmployerTableRow;
 import model.Profession;
 import model.User;
 import model.VacancyTableRow;
 import service.VacancyResult;
+import util.TableViewUtil;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -31,6 +33,7 @@ import java.util.List;
 public class VacancyView {
     private static final String ADMIN_ROLE = "Администратор";
     private static final String APPLICANT_ROLE = "Соискатель";
+    private static final String ALL_ACTIVITY_TYPES = "Все виды деятельности";
 
     private final VacancyController vacancyController;
 
@@ -44,6 +47,7 @@ public class VacancyView {
         boolean admin = ADMIN_ROLE.equals(roleName);
 
         TableView<VacancyTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idOpenVacancy"));
         tableView.getColumns().add(createStringColumn("Организация", "organizationName"));
         tableView.getColumns().add(createStringColumn("Профессия", "professionName"));
@@ -61,6 +65,10 @@ public class VacancyView {
         setupEmployerComboBox(employerComboBox);
         ComboBox<Profession> professionComboBox = new ComboBox<>();
         setupProfessionComboBox(professionComboBox);
+        ComboBox<ActivityType> activityTypeFilterComboBox = new ComboBox<>();
+        if (applicant) {
+            setupActivityTypeFilterComboBox(activityTypeFilterComboBox);
+        }
         TextField positionTitleField = new TextField();
         TextField salaryFromField = new TextField();
         TextField salaryToField = new TextField();
@@ -110,7 +118,7 @@ public class VacancyView {
                     positionTitleField.getText(), descriptionArea.getText(), requirementsArea.getText(),
                     salaryFromField.getText(), salaryToField.getText());
             messageLabel.setText(result.getMessage());
-            refreshTable(tableView);
+            refreshTable(tableView, activityTypeFilterComboBox.getValue());
         });
 
         updateButton.setOnAction(event -> {
@@ -119,42 +127,76 @@ public class VacancyView {
                     descriptionArea.getText(), requirementsArea.getText(),
                     salaryFromField.getText(), salaryToField.getText());
             messageLabel.setText(result.getMessage());
-            refreshTable(tableView);
+            refreshTable(tableView, activityTypeFilterComboBox.getValue());
         });
 
         closeButton.setOnAction(event -> {
             VacancyResult result = vacancyController.closeVacancy(tableView.getSelectionModel().getSelectedItem());
             messageLabel.setText(result.getMessage());
-            refreshTable(tableView);
+            refreshTable(tableView, activityTypeFilterComboBox.getValue());
         });
 
         refreshButton.setOnAction(event -> {
             setupEmployerComboBox(employerComboBox);
             setupProfessionComboBox(professionComboBox);
-            refreshTable(tableView);
+            if (applicant) {
+                setupActivityTypeFilterComboBox(activityTypeFilterComboBox);
+            }
+            refreshTable(tableView, activityTypeFilterComboBox.getValue());
         });
+
+        activityTypeFilterComboBox.setOnAction(event -> refreshTable(tableView, activityTypeFilterComboBox.getValue()));
 
         HBox buttons = new HBox(10, refreshButton);
         if (!applicant) {
             buttons.getChildren().addAll(addButton, updateButton, closeButton);
         }
 
-        VBox root = new VBox(12, new Label("Вакансии"), tableView, form, employerMessage, professionMessage,
-                buttons, messageLabel);
+        HBox filterBox = new HBox(10, new Label("Вид деятельности"), activityTypeFilterComboBox);
+        VBox root = new VBox(12, new Label("Вакансии"));
+        if (applicant) {
+            root.getChildren().add(filterBox);
+        }
+        root.getChildren().addAll(tableView, form, employerMessage, professionMessage, buttons, messageLabel);
         root.setPadding(new Insets(20));
         if (applicant) {
             form.setVisible(false);
             form.setManaged(false);
         }
 
-        refreshTable(tableView);
+        refreshTable(tableView, activityTypeFilterComboBox.getValue());
         ScrollPane scrollPane = new ScrollPane(root);
         scrollPane.setFitToWidth(true);
         return scrollPane;
     }
 
-    private void refreshTable(TableView<VacancyTableRow> tableView) {
-        tableView.setItems(FXCollections.observableArrayList(vacancyController.findVacanciesForCurrentUser()));
+    private void refreshTable(TableView<VacancyTableRow> tableView, ActivityType activityType) {
+        tableView.setItems(FXCollections.observableArrayList(
+                vacancyController.findVacanciesForCurrentUser(activityType)
+        ));
+    }
+
+    private void setupActivityTypeFilterComboBox(ComboBox<ActivityType> comboBox) {
+        ActivityType allActivityTypes = new ActivityType(0, ALL_ACTIVITY_TYPES);
+        List<ActivityType> activityTypes = vacancyController.findAllActivityTypes();
+        activityTypes.add(0, allActivityTypes);
+        comboBox.setItems(FXCollections.observableArrayList(activityTypes));
+        comboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(ActivityType activityType) {
+                if (activityType == null) {
+                    return "";
+                }
+
+                return activityType.getActivityName();
+            }
+
+            @Override
+            public ActivityType fromString(String string) {
+                return null;
+            }
+        });
+        comboBox.setValue(allActivityTypes);
     }
 
     private void setupEmployerComboBox(ComboBox<EmployerTableRow> comboBox) {

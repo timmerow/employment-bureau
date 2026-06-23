@@ -15,6 +15,7 @@ import controller.ProfessionController;
 import model.Profession;
 import model.User;
 import service.ProfessionResult;
+import util.TableViewUtil;
 
 public class ProfessionView {
     private final ProfessionController professionController;
@@ -25,6 +26,7 @@ public class ProfessionView {
 
     public Node build() {
         TableView<Profession> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idProfession"));
         tableView.getColumns().add(createStringColumn("Название профессии", "professionName"));
         tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);

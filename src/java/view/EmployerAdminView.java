@@ -20,6 +20,7 @@ import model.ActivityType;
 import model.EmployerTableRow;
 import model.User;
 import service.EmployerAdminResult;
+import util.TableViewUtil;
 
 import java.util.List;
 
@@ -32,6 +33,7 @@ public class EmployerAdminView {
 
     public Node build() {
         TableView<EmployerTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idEmployer"));
         tableView.getColumns().add(createStringColumn("Логин", "login"));
         tableView.getColumns().add(createStringColumn("Статус", "accountStatus"));

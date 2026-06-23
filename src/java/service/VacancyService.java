@@ -1,9 +1,11 @@
 package service;
 
+import dao.ActivityTypeDao;
 import dao.EmployerDao;
 import dao.OpenVacancyDao;
 import dao.ProfessionDao;
 import dao.RoleDao;
+import model.ActivityType;
 import model.Employer;
 import model.EmployerTableRow;
 import model.OpenVacancy;
@@ -28,22 +30,29 @@ public class VacancyService {
     private final OpenVacancyDao openVacancyDao;
     private final EmployerDao employerDao;
     private final ProfessionDao professionDao;
+    private final ActivityTypeDao activityTypeDao;
     private final RoleDao roleDao;
 
     public VacancyService(User currentUser) {
-        this(currentUser, new OpenVacancyDao(), new EmployerDao(), new ProfessionDao(), new RoleDao());
+        this(currentUser, new OpenVacancyDao(), new EmployerDao(), new ProfessionDao(), new ActivityTypeDao(),
+                new RoleDao());
     }
 
     public VacancyService(User currentUser, OpenVacancyDao openVacancyDao, EmployerDao employerDao,
-                          ProfessionDao professionDao, RoleDao roleDao) {
+                          ProfessionDao professionDao, ActivityTypeDao activityTypeDao, RoleDao roleDao) {
         this.currentUser = currentUser;
         this.openVacancyDao = openVacancyDao;
         this.employerDao = employerDao;
         this.professionDao = professionDao;
+        this.activityTypeDao = activityTypeDao;
         this.roleDao = roleDao;
     }
 
     public List<VacancyTableRow> findVacanciesForCurrentUser() {
+        return findVacanciesForCurrentUser(0);
+    }
+
+    public List<VacancyTableRow> findVacanciesForCurrentUser(int idActivityType) {
         String role = getRoleName();
 
         try {
@@ -60,6 +69,9 @@ public class VacancyService {
             }
 
             if (APPLICANT_ROLE.equals(role)) {
+                if (idActivityType > 0) {
+                    return openVacancyDao.findOpenForApplicantViewByActivityType(idActivityType);
+                }
                 return openVacancyDao.findOpenForApplicantView();
             }
         } catch (SQLException exception) {
@@ -67,6 +79,14 @@ public class VacancyService {
         }
 
         return new ArrayList<>();
+    }
+
+    public List<ActivityType> findAllActivityTypes() {
+        try {
+            return activityTypeDao.findAll();
+        } catch (SQLException exception) {
+            return new ArrayList<>();
+        }
     }
 
     public List<Profession> findAllProfessions() {

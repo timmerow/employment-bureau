@@ -113,6 +113,27 @@ public class OpenVacancyDao {
         return vacancies;
     }
 
+    public List<VacancyTableRow> findOpenForApplicantViewByActivityType(int idActivityType) throws SQLException {
+        String sql = VIEW_SELECT
+                + "WHERE v.vacancy_status = ? AND e.id_activity_type = ? "
+                + "ORDER BY v.created_at DESC, v.id_open_vacancy DESC";
+        List<VacancyTableRow> vacancies = new ArrayList<>();
+        Connection connection = DatabaseConnection.getInstance().getConnection();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, "Открыта");
+            statement.setInt(2, idActivityType);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    vacancies.add(mapVacancyTableRow(resultSet));
+                }
+            }
+        }
+
+        return vacancies;
+    }
+
     public List<VacancyTableRow> findByEmployerIdForView(int idEmployer) throws SQLException {
         String sql = VIEW_SELECT + "WHERE v.id_employer = ? ORDER BY v.created_at DESC, v.id_open_vacancy DESC";
         List<VacancyTableRow> vacancies = new ArrayList<>();

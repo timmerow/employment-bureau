@@ -19,6 +19,7 @@ import model.ConfirmedApplicationRow;
 import model.EmploymentDocumentTableRow;
 import model.User;
 import service.EmploymentDocumentResult;
+import util.TableViewUtil;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,6 +38,7 @@ public class EmploymentDocumentView {
         boolean admin = isAdmin(employmentDocumentController.getRoleName());
 
         TableView<EmploymentDocumentTableRow> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id документа", "idEmploymentDocument"));
         tableView.getColumns().add(createDateColumn("Дата оформления", "registrationDate"));
         tableView.getColumns().add(createBigDecimalColumn("Комиссионные", "commissionAmount"));

@@ -15,6 +15,7 @@ import controller.ActivityTypeController;
 import model.ActivityType;
 import model.User;
 import service.ActivityTypeResult;
+import util.TableViewUtil;
 
 public class ActivityTypeView {
     private final ActivityTypeController activityTypeController;
@@ -25,6 +26,7 @@ public class ActivityTypeView {
 
     public Node build() {
         TableView<ActivityType> tableView = new TableView<>();
+        TableViewUtil.setNoDataPlaceholder(tableView);
         tableView.getColumns().add(createIntColumn("id", "idActivityType"));
         tableView.getColumns().add(createStringColumn("Название вида деятельности", "activityName"));
         tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
